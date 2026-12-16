@@ -67,3 +67,5 @@ bin/check
 ```
 
 With `SPINEL_ROOT` set to a built Spinel checkout, `bin/check` also verifies native compilation of `require "spin_solid"`.
+
+`rdoc --server` previews the API reference at http://localhost:4000 (RDoc 8.1 or later). The released one is at https://rubyspins.org/api/spin-solid/.
