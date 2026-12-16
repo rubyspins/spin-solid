@@ -1,0 +1,67 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/spin_solid"
+
+module SpinSolidCLI
+  HELP = <<~TEXT
+    spin-solid #{SpinSolid::VERSION}: Solid 2 + Civet frontend starter
+
+    Commands:
+      spin-solid new NAME [--path DIR] [--dry-run]
+        Generates a standalone Solid 2 + Civet frontend project in DIR/NAME
+        (supports .civet, .js, .jsx, .ts and .tsx side by side; requires
+        Node >= 22.12 and pnpm >= 10). Refuses an existing destination.
+        --dry-run lists files and writes nothing.
+
+      spin-solid help
+      spin-solid --version
+
+    With Road:
+      road new NAME --frontend solid
+  TEXT
+
+  module_function
+
+  def main(argv)
+    cmd = argv.shift
+    case cmd
+    when "new"
+      run_new(argv)
+    when nil, "help", "-h", "--help"
+      print HELP
+      0
+    when "-v", "--version"
+      puts "spin-solid #{SpinSolid::VERSION}"
+      0
+    else
+      warn "spin-solid: unknown command #{cmd.inspect}"
+      warn HELP
+      2
+    end
+  end
+
+  def run_new(argv)
+    argv = argv.dup
+    dry = !argv.delete("--dry-run").nil?
+    parent = Dir.pwd
+    if (at = argv.index("--path"))
+      parent = argv[at + 1]
+      return refuse("--path needs a directory", 2) if parent.nil?
+      argv.slice!(at, 2)
+    end
+    return refuse("usage: spin-solid new NAME [--path DIR] [--dry-run]", 2) unless argv.length == 1 && !argv[0].start_with?("-")
+
+    SpinSolid.generate(argv[0], path: parent, dry_run: dry)
+    0
+  rescue ArgumentError => e
+    refuse(e.message, e.message.include?("project name") ? 2 : 1)
+  end
+
+  def refuse(message, status = 1)
+    warn "spin-solid: #{message}"
+    status
+  end
+end
+
+exit SpinSolidCLI.main(ARGV)

@@ -1,0 +1,2 @@
+patchedDependencies:
+  "@danielx/civet@0.11.17": patches/@danielx__civet@0.11.17.patch

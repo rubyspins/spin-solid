@@ -1,0 +1,82 @@
+{ createSignal, Show } from solid-js
+{ ApiError, fetchItem, type Item } from ../api.ts
+{ ItemCard } from ./ItemCard.civet
+
+parseItemId = (raw: string): number | null =>
+  trimmed := raw.trim()
+  return null unless /^\d+$/.test trimmed
+  parsed := Number trimmed
+  if Number.isSafeInteger(parsed) and parsed > 0 then parsed else null
+
+export ItemLookup = (props: { onFound: (item: Item) => void }) =>
+  [lookupId, setLookupId] = createSignal ""
+  [idError, setIdError] = createSignal<string | null> null
+  [pending, setPending] = createSignal no
+  [errorMessage, setErrorMessage] = createSignal<string | null> null
+  [foundItem, setFoundItem] = createSignal<Item | null> null
+
+  let idInput: HTMLInputElement | undefined = undefined
+
+  submit = async (event: SubmitEvent) =>
+    event.preventDefault()
+    return if pending()
+
+    setErrorMessage null
+    parsed := parseItemId lookupId()
+    if parsed is null
+      setIdError "Enter a positive whole number ID."
+      idInput?.focus()
+      return
+
+    setIdError null
+    setPending yes
+    try
+      item := await fetchItem parsed
+      setFoundItem item
+      props.onFound item
+    catch error
+      setFoundItem null
+      if error instanceof ApiError
+        setErrorMessage error.message
+      else
+        setErrorMessage "Unexpected error while retrieving the item."
+    finally
+      setPending no
+
+  <section .card aria-labelledby="lookup-heading">
+    <h2 #lookup-heading>Find an item by ID
+    <search>
+      <form .inline-form action="/items" method="get" onSubmit=submit novalidate>
+        <div .field>
+          <label for="lookup-id">Item ID
+          <input
+            #lookup-id
+            ref={(el) => idInput = el}
+            type="search"
+            inputmode="numeric"
+            name="id"
+            autocomplete="off"
+            enterkeyhint="search"
+            value=lookupId()
+            aria-invalid={if idError() then "true" else "false"}
+            aria-describedby={if idError() then "lookup-id-error" else "lookup-id-hint"}
+            onInput={(event) =>
+              setLookupId event.currentTarget.value
+              setIdError null if parseItemId(event.currentTarget.value) is not null
+            }
+          >
+          <Show when=idError() fallback={<p #lookup-id-hint .field-hint>Calls GET /items/:id}>
+            <p #lookup-id-error .field-error role="alert">Error: {idError()}
+        <button .button type="submit" disabled=pending()>
+          {if pending() then "Looking up..." else "Retrieve item"}
+
+    <Show when=pending()>
+      <p .notice.notice--pending role="status" aria-live="polite">Looking up item...
+    <Show when=errorMessage()>
+      <p .notice.notice--error role="alert">Error: {errorMessage()}
+    <Show when=foundItem()>
+      {(item) =>
+        <div role="status" aria-live="polite" style="margin-block-start: 0.875rem">
+          <ul .item-list>
+            <ItemCard item=item() />
+      }

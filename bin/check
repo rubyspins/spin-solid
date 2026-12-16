@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+echo "== 1. CRuby unit tests"
+ruby -Ilib test/spin_solid_test.rb
+
+echo "== 2. Installed-gem packaging check (isolated GEM_HOME, path with spaces)"
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/spin-solid-check.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+
+gem build --quiet spin-solid.gemspec -o "$WORK/spin-solid.gem"
+export GEM_HOME="$WORK/gems"
+export GEM_PATH="$GEM_HOME:$(gem env gempath)"
+gem install --local --no-document --quiet "$WORK/spin-solid.gem"
+
+ruby -e 'require "spin-solid"; require "spin_solid"; abort unless SpinSolid::VERSION == ::SpinSolid::VERSION'
+ruby -e 'require "spin_solid"; require "spin-solid"; abort unless SpinSolid::VERSION == ::SpinSolid::VERSION'
+ruby -e 'require "spin_solid/road_frontend"; abort unless SpinSolid::RoadFrontend.entries.any? { |e| e[:path] == "frontend/pnpm-lock.yaml" }'
+
+SPACED="$WORK/my apps"
+mkdir -p "$SPACED"
+"$GEM_HOME/bin/spin-solid" new demo --path "$SPACED"
+test -f "$SPACED/demo/pnpm-lock.yaml"
+test -f "$SPACED/demo/src/App.civet"
+
+if [ -n "${SPINEL_ROOT:-}" ] && [ -x "$SPINEL_ROOT/bin/spinel" ]; then
+  echo "== 3. Spinel native compile check"
+  mkdir -p "$WORK/native"
+  "$SPINEL_ROOT/bin/spinel" -I "$ROOT/lib" "$ROOT/test/spinel_check.rb" -o "$WORK/native/spinel_check"
+  "$WORK/native/spinel_check"
+fi
+
+echo "spin-solid check: all checks pass"

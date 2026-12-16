@@ -1,0 +1,8 @@
+{ render } from @solidjs/web
+{ App } from ./App.civet
+import ./styles.css
+
+root = document.getElementById "root"
+throw new Error "#root element missing" unless root?
+root.replaceChildren()
+render (=> <App />), root
