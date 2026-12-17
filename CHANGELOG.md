@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.1.1] - 2026-12-17
+
 - Show the shared Road development, test and build commands for starters with `road.frontend.json`. Keep separate server instructions for older Road versions.
 
 ## [0.1.0] - 2026-12-16
