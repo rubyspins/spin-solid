@@ -16,20 +16,30 @@ gem install spin-solid
 gem install spin-road spin-solid
 road new bookstore --frontend solid
 cd bookstore
-bundle install
-bundle exec ruby server.rb migrate
-bundle exec road server --port 4593
 ```
 
-In a second terminal:
+For starters with `road.frontend.json`, run the following command.
 
 ```sh
-cd bookstore/frontend
-pnpm install --frozen-lockfile
-pnpm dev
+road spin-up
 ```
 
-Open `http://127.0.0.1:5173`. Vite proxies `/items` to `BACKEND_URL` (default `http://127.0.0.1:4593`).
+Road prepares the bundle, installs locked
+frontend dependencies, runs migrations and starts both servers. Open the URL it prints.
+Vite proxies `/items` to Road. Stop both servers with Ctrl-C.
+
+```sh
+bundle exec road test
+bundle exec road build server.rb -o build/bookstore
+```
+
+The test command runs frontend checks before the backend suite. Deploy `build/bookstore`
+and its sibling `build/bookstore.assets/` together. The deployed app needs no Node.js or pnpm.
+
+For older Road projects without `road.frontend.json`, run `bundle install`,
+`bundle exec ruby server.rb migrate` and `bundle exec road server --port 4593`.
+In a second terminal, run `pnpm install --frozen-lockfile && pnpm dev` in `frontend/`.
+Use `bin/check` for the backend and `pnpm check` in `frontend/` for the frontend.
 
 ## Standalone use (without Road)
 

@@ -15,6 +15,11 @@ module SpinSolid
 
     def next_steps(dest)
       shown = dest.include?(" ") ? %("#{dest}") : dest
+      if File.file?(File.join(dest, "road.frontend.json"))
+        return ["next: cd #{shown} && road spin-up"]
+      end
+
+      # Older Road starters run the two servers separately.
       fe_dest = File.join(dest, "frontend")
       fe_shown = fe_dest.include?(" ") ? %("#{fe_dest}") : fe_dest
       [
