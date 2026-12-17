@@ -100,6 +100,13 @@ class SpinSolidTest < Minitest::Test
     pkg_entry = entries.find { |e| e[:path] == "frontend/package.json" }
     assert_equal false, pkg_entry[:verbatim]
 
+    Dir.mktmpdir("solid") do |tmp|
+      dest = File.join(tmp, "my app")
+      Dir.mkdir(dest)
+      File.write(File.join(dest, "road.frontend.json"), "{}")
+      assert_equal [%(next: cd "#{dest}" && road spin-up)], SpinSolid::RoadFrontend.next_steps(dest)
+    end
+
     steps = SpinSolid::RoadFrontend.next_steps("/tmp/my apps/bookstore")
     assert_equal 2, steps.length
     assert_includes steps[0], '"/tmp/my apps/bookstore"'

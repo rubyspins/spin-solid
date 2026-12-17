@@ -11,40 +11,26 @@ side.
 
 ## Run in development
 
-In one terminal, start the Road backend:
-
 ```sh
-bundle install
-bundle exec ruby server.rb migrate
-bundle exec road server --port 4593
+road spin-up
 ```
 
-In a second terminal, start the Solid frontend (proxying `/items` to `http://127.0.0.1:4593`):
+When the project includes `road.frontend.json`, Road prepares the bundle, installs locked
+frontend dependencies, runs migrations and starts both servers. Open the URL it prints.
+Vite proxies `/items` to Road. Stop both servers with Ctrl-C.
 
 ```sh
-cd frontend
-pnpm install --frozen-lockfile
-pnpm dev
+bundle exec road test
+bundle exec road build server.rb -o build/inventory
 ```
 
-Open `http://127.0.0.1:5173`. Set `BACKEND_URL` if Road runs on another loopback port.
+The test command runs frontend checks before the backend suite. Deploy `build/inventory`
+and its sibling `build/inventory.assets/` together. The deployed app needs no Node.js or pnpm.
 
-## Checks and builds
-
-Backend checks (CRuby, plus native with `SPINEL_ROOT`):
-
-```sh
-bin/check
-```
-
-Frontend checks:
-
-```sh
-cd frontend
-pnpm typecheck
-pnpm test
-pnpm build
-```
+For older Road projects without `road.frontend.json`, run `bundle install`,
+`bundle exec ruby server.rb migrate` and `bundle exec road server --port 4593`.
+In a second terminal, run `pnpm install --frozen-lockfile && pnpm dev` in `frontend/`.
+Use `bin/check` for the backend and `pnpm check` in `frontend/` for the frontend.
 
 ## Mixed languages
 
@@ -60,6 +46,6 @@ with a `.tsx` file directly if you prefer TypeScript JSX.
 | `POST /items {"name":"Pen","quantity":3}` | `201 {"id":1,"name":"Pen","quantity":3}` |
 | `POST /items` with a blank name or a negative or non-integer quantity | `422 {"error":"invalid","fields":{...}}` |
 | `GET /items/1` | `200 {"id":1,"name":"Pen","quantity":3}` |
-| `GET /items/99`, any other path | `404 {"error":"not_found"}` |
+| `GET /items/99`, unknown API paths | `404 {"error":"not_found"}` |
 
 `quantity` defaults to 0.
