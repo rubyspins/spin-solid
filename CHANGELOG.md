@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.2] - 2026-12-21
 
 - Use the shared spin-frontend generator while preserving existing templates and the Road adapter.
 
