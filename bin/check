@@ -4,16 +4,18 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-echo "== 1. CRuby unit tests"
-ruby -Ilib test/spin_solid_test.rb
-
-echo "== 2. Installed-gem packaging check (isolated GEM_HOME, path with spaces)"
+echo "== 1. Isolated gem setup"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/spin-solid-check.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
 gem build --quiet spin-solid.gemspec -o "$WORK/spin-solid.gem"
 export GEM_HOME="$WORK/gems"
 export GEM_PATH="$GEM_HOME:$(gem env gempath)"
+if [ -n "${SPIN_FRONTEND_GEM:-}" ]; then
+  gem install --local --no-document --quiet "$SPIN_FRONTEND_GEM"
+fi
+echo "== 2. CRuby unit tests and installed-gem packaging check"
+ruby -Ilib test/spin_solid_test.rb
 gem install --local --no-document --quiet "$WORK/spin-solid.gem"
 
 ruby -e 'require "spin-solid"; require "spin_solid"; abort unless SpinSolid::VERSION == ::SpinSolid::VERSION'
