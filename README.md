@@ -1,6 +1,8 @@
 # spin-solid
 
-A lightweight, dependency-free Ruby gem that generates a **Solid 2 + Civet** frontend starter supporting `.civet`, `.js`, `.jsx`, `.ts`, and `.tsx` side by side.
+A lightweight Ruby gem that generates a **Solid 2 + Civet** frontend starter supporting `.civet`, `.js`, `.jsx`, `.ts`, and `.tsx` side by side.
+
+The generator uses the shared [spin-frontend](https://github.com/rubyspins/spin-frontend) Ruby gem.
 
 Use it standalone, or combine it with [`spin-road`](https://github.com/rubyspins/spin-road) via `road new NAME --frontend solid`.
 
