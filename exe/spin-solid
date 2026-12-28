@@ -48,6 +48,7 @@ module SpinSolidCLI
     if (at = argv.index("--path"))
       parent = argv[at + 1]
       return refuse("--path needs a directory", 2) if parent.nil?
+
       argv.slice!(at, 2)
     end
     return refuse("usage: spin-solid new NAME [--path DIR] [--dry-run]", 2) unless argv.length == 1 && !argv[0].start_with?("-")
