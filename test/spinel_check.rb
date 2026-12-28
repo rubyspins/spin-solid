@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "spin_solid"
 
 raise "bad version" unless SpinSolid::VERSION.is_a?(String) && !SpinSolid::VERSION.empty?
