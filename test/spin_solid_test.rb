@@ -10,6 +10,11 @@ require "spin_solid"
 class SpinSolidTest < Minitest::Test
   BIN = File.expand_path("../exe/spin-solid", __dir__)
 
+  def test_spin_toml_has_the_gem_version
+    manifest = File.read(File.expand_path("../spin.toml", __dir__))
+    assert_includes manifest, %(version = "#{SpinSolid::VERSION}"\n)
+  end
+
   def test_require_spellings_and_metadata
     assert_equal SpinSolid::VERSION, ::SpinSolid::VERSION
     assert_equal "2.0.4", SpinSolid::STACK["solid-js"]
