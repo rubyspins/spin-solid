@@ -1,7 +1,5 @@
-# frozen_string_literal: true
-
 module SpinSolid
-  VERSION = "0.1.3"
+  VERSION = "0.1.4"
 
   STACK = {
     "solid-js" => "2.0.4",
