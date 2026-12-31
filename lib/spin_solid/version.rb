@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinSolid
   VERSION = "0.1.3"
 
